@@ -1,0 +1,85 @@
+<!-- /***************************************************************************** 
+ITC5202 – Project 2 
+I declare that this assignment is my own work in accordance with the Humber Academic 
+Policy. No part of this assignment has been copied manually or electronically from any other 
+source (including web sites) or distributed to other students. 
+Group member Name: Kiranjit Kaur(01702773), Nidhi Sharma(n01713339)
+Date: 15-april-2025
+*****************************************************************************/ -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Category Playlists</title>
+    <link rel="stylesheet" href="project2_phase2.css">
+</head>
+<body>
+    <h1 id="title"></h1>
+    <div id="playlists"></div>
+
+    <script>
+        const clientId= '890afd9580ab4cfe9bf335e51e81abd7';
+        const clientSecret= '16ebbb835f13455094f1bbc4687fb301';
+
+        const urlParams= new URLSearchParams(window.location.search);
+        const categoryId= urlParams.get('categoryId');
+        const categoryName= urlParams.get('categoryName');
+        console.log("Category ID:",categoryId); 
+
+        document.getElementById('title').innerText= `Playlists in ${categoryName}`;
+        
+
+        async function getAccess() {
+            const response= await fetch('https://accounts.spotify.com/api/token', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'Authorization': 'Basic ' + btoa(clientId + ':' + clientSecret)
+                },
+                body: 'grant_type=client_credentials'
+            });
+            const data= await response.json();
+            return data.access_token;
+        }
+        async function getPlaylists(token) {
+    try {
+        const response= await fetch(`https://api.spotify.com/v1/search?q=genre:${encodeURIComponent(categoryName)}&type=playlist`, {
+          
+            headers: { 'Authorization': 'Bearer ' + token }
+        });
+        const data= await response.json();
+        console.log("Playlist API Response:", data); // 
+
+        if (data.playlists && data.playlists.items.length > 0) {
+            displayPlaylists(data.playlists.items);
+        } else {
+            document.getElementById('playlists').innerText = 'No playlists found for this category.';
+        }
+    } catch (error) {
+        console.error("Error fetching playlists:", error);
+        document.getElementById('playlists').innerText = 'There is an error. Pls Check the console';
+    }
+}
+
+
+        function displayPlaylists(playlists) {
+            const container= document.getElementById('playlists');
+            playlists.forEach(playlist => {
+                const card= document.createElement('div');
+                card.className= 'category-card';
+                card.innerHTML= `
+                    <img src="${playlist.images[0]?.url}" />
+                    <h3>${playlist.name}</h3>
+                    <button onclick="location.href='playlist.html?playlistId=${playlist.id}'">
+                        View Details
+                    </button>
+                    
+                `;
+                container.appendChild(card);
+            });
+        }
+
+          
+        getAccess().then(getPlaylists);
+    </script>
+</body>
+</html>

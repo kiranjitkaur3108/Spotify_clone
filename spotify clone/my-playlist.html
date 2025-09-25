@@ -1,0 +1,46 @@
+<!-- /***************************************************************************** 
+ITC5202 – Project 2 
+I declare that this assignment is my own work in accordance with the Humber Academic 
+Policy. No part of this assignment has been copied manually or electronically from any other 
+source (including web sites) or distributed to other students. 
+Group member Name: Kiranjit Kaur(01702773), Nidhi Sharma(n01713339)
+Date: 15-april-2025
+*****************************************************************************/ -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>My Playlist</title>
+    <link rel="stylesheet" href="project2_phase2.css">
+</head>
+<body>
+    <h1>🎵 My Custom Playlist</h1>
+    <div id="playlist"></div>
+
+    <script>
+        function loadPlaylist() {
+            const playlist= JSON.parse(localStorage.getItem('myPlaylist')) || [];
+            const container= document.getElementById('playlist');
+            container.innerHTML= '';
+
+            if (playlist.length=== 0) {
+                container.innerHTML = '<p>Your playlist is empty.</p>';
+                return;
+            }
+
+            playlist.forEach(track => {
+                const card = document.createElement('div');
+                card.className= 'category-card';
+                card.innerHTML= `
+                    <h3>${track.name}</h3>
+                    <p>${track.artist}</p>
+                    <img src="${track.image}" style="width:100%; border-radius:8px;">
+                    <a href="https://open.spotify.com/track/${track.id}" target="_blank">Listen</a>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        loadPlaylist();
+    </script>
+</body>
+</html>

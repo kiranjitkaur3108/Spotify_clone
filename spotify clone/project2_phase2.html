@@ -1,0 +1,73 @@
+<!-- /***************************************************************************** 
+ITC5202 – Project 2 
+I declare that this assignment is my own work in accordance with the Humber Academic 
+Policy. No part of this assignment has been copied manually or electronically from any other 
+source (including web sites) or distributed to other students. 
+Group member Name: Kiranjit Kaur(01702773), Nidhi Sharma(n01713339)
+Date: 15-april-2025
+*****************************************************************************/ -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Spotify Categories</title>
+    <link rel="stylesheet" href="project2_phase2.css">
+</head>
+<body>
+    <div class="top-nav">
+        <a href="project2_phase2.html">Home</a>
+        <a href="search.html">Search</a>
+        <a href="my-playlist.html">My Playlist</a>
+        
+    </div>
+    
+    <h1>
+        <img src="logo.png" alt="Spotify Logo" class="logo">
+        Spotify Music Categories
+    </h1>
+    <div id="categories"></div>
+
+    <script>
+        const clientId = '890afd9580ab4cfe9bf335e51e81abd7';
+        const clientSecret = '16ebbb835f13455094f1bbc4687fb301';
+
+        async function getAccess() {
+            const response = await fetch('https://accounts.spotify.com/api/token', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'Authorization': 'Basic ' + btoa(clientId + ':' + clientSecret)
+                },
+                body: 'grant_type=client_credentials'
+            });
+            const data = await response.json();
+            return data.access_token;
+        }
+
+        async function getCategories(token) {
+            const response= await fetch('https://api.spotify.com/v1/browse/categories?limit=20', {
+                headers:{ 'Authorization': 'Bearer ' + token }
+            });
+            const data = await response.json();
+            displayCategories(data.categories.items);
+        }
+
+        function displayCategories(categories) {
+            const container= document.getElementById('categories');
+            categories.forEach(cat => {
+                const card= document.createElement('div');
+                card.className= 'category-card';
+                card.innerHTML= `
+                    <img src="${cat.icons[0].url}" />
+                    <h3>${cat.name}</h3>
+                    <button onclick="location.href='playlists.html?categoryId=${cat.id}&categoryName=${encodeURIComponent(cat.name)}'">
+                        Show More
+                    </button>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        getAccess().then(getCategories);
+    </script>
+</body>
+</html>
